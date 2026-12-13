@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RailView">
+<meta name="format-detection" content="telephone=no">
+<title>RailView — Tableau de bord SNCB</title>
+<style>
+:root{--navy:#102b46;--blue:#1769aa;--ink:#172b3f;--muted:#65788b;--line:#e1e8ef;--bg:#f3f6f9;--green:#167344;--red:#b42318;--amber:#9a5700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:780px;margin:auto;padding:14px 14px 30px}
+.hero{background:linear-gradient(135deg,#102b46,#174d78);color:#fff;border-radius:20px;padding:20px;margin:6px 0 14px;box-shadow:0 8px 24px #102b4620}
+.brand{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:#b9d5ea;font-weight:800}.hero h1{font-size:1.35rem;margin:5px 0 5px}.route{font-size:1rem;color:#e3eff8}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px;font-size:.78rem;color:var(--muted);font-weight:650}
+input{width:100%;font:inherit;border:1px solid #cbd6e0;border-radius:10px;padding:10px;background:white;color:var(--ink)}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:11px;padding:11px 14px;background:var(--blue);color:white;font-weight:750;cursor:pointer}
+button.secondary{background:#eaf1f7;color:#244761}
+.direction-picker{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px}
+.direction-option{padding:10px 8px;font-size:.82rem;line-height:1.25;background:#eaf1f7;color:#244761}
+.direction-option.active{background:var(--blue);color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+#status{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:.82rem;padding:3px 2px 7px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#21a366;display:inline-block;margin-right:6px}
+.train{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;box-shadow:0 3px 12px #172b3f08}
+.train-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.time{font-size:1.55rem;font-weight:850;letter-spacing:-.04em;line-height:1.15;white-space:nowrap}.arrow{color:#8a9aaa;padding:0 4px}
+.train-name{font-size:.85rem;color:var(--muted);margin-top:5px}
+.journey-duration{font-size:1.8rem;font-weight:850;letter-spacing:-.04em}
+.journey-duration.duration-fast{color:#16834a}
+.journey-duration.duration-medium{color:#d97706}
+.journey-duration.duration-slow{color:#d12f2f}
+.badge{font-size:.76rem;font-weight:800;padding:6px 9px;border-radius:999px;white-space:nowrap;background:#e8f4ed;color:var(--green)}
+.badge.late{background:#fff0df;color:var(--amber)}.badge.badge-red{background:#fde9e7;color:#c62828}.badge.cancel{background:#fde9e7;color:var(--red)}.badge.unknown{background:#edf1f5;color:#596b7d}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.fact{background:#f4f7fa;border:1px solid #e8edf2;border-radius:9px;padding:7px 9px;font-size:.82rem;color:#40566a}.arrival-delay{background:#f0f5fa}.arrival-delay small{font-size:.72rem;color:var(--muted)}
+.fact b{color:#20394f}.detail-btn{margin-top:12px;width:100%;background:#eef4f9;color:#1b527e;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.detail{margin-top:10px;border-top:1px solid var(--line);padding-top:12px;font-size:.86rem;color:#43596d}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eff2f5}
+.detail-row:last-child{border-bottom:0}.detail strong{color:var(--ink)}
+.stops{margin:8px 0 0;padding-left:18px}.stops li{padding:3px 0}
+.composition-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:12px 0 6px;color:var(--ink);font-size:.86rem}
+.composition-title span,.composition-caption{font-size:.7rem;color:var(--muted)}
+.composition-wrap{display:flex;align-items:center;gap:5px;padding:8px 7px;background:#f7f9fb;border:1px solid var(--line);border-radius:10px}.main-composition{margin-top:10px}.main-composition .composition-title{margin-top:0}.composition-loading{font-size:.76rem;color:var(--muted);padding:7px 2px}
+.direction-label{display:flex;flex-direction:column;align-items:center;gap:2px;color:#52728c;font-size:1.05rem;flex:0 0 23px}
+.direction-label small{font-size:.52rem;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;color:var(--muted)}
+.direction-label.end small{transform:none}
+.carriages.compact{display:flex;gap:3px;overflow-x:auto;padding:2px 1px 5px;flex:1;min-width:0}
+.carriage-mini{flex:0 0 25px;height:27px;border:1px solid #8094a6;border-radius:5px;display:flex;align-items:center;justify-content:center;background:#e8f0f6;padding:2px}.carriage-body{display:block;width:100%;height:9px;border-radius:3px;background:#9bb4c7}.carriage-mini.double{height:43px;flex-direction:column;gap:2px}.carriage-mini.double .carriage-body{height:8px}.carriage-mini .deck-label{font-size:.43rem;line-height:1;color:#667b8e}
+
+
+
+.carriage-mini.double{height:43px;flex-direction:column;gap:0;justify-content:space-evenly;font-size:.68rem}
+.carriage-mini.double .deck-label{font-size:.42rem;line-height:1;color:#667b8e}
+.composition-warning{margin-top:6px;padding:7px 9px;border-radius:8px;background:#fff4df;color:#815b16;font-size:.72rem}.composition-legend{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px;font-size:.69rem;color:var(--muted)}
+.composition-legend span{display:flex;align-items:center;gap:4px}
+.composition-legend b{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:4px;background:#e8f0f6;color:#29445b}
+.composition-legend b.legend-one{background:#fff0bd;color:#805d00}
+.composition-legend b.legend-unknown{background:#f0f0f0;color:#697887;border:1px dashed #8094a6}.note{font-size:.76rem;color:var(--muted);line-height:1.45;margin:12px 2px}
+.empty{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;text-align:center;color:var(--muted)}
+.error{color:var(--red);background:#fff1f0;border:1px solid #f4cfcc;border-radius:12px;padding:12px;font-size:.86rem}
+@media(max-width:440px){main{padding:10px}.controls{grid-template-columns:1fr 1fr}.time{font-size:1.4rem}.train{padding:13px}.hero{padding:17px}}
+
+/* Optimisations iPhone / Safari */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{min-height:100vh;min-height:100dvh;padding:
+ env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+ -webkit-tap-highlight-color:transparent}
+main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input{touch-action:manipulation}
+button{min-height:44px}
+input{font-size:16px;min-height:44px;appearance:none;-webkit-appearance:none}
+.direction-option{min-height:54px}
+#refresh{width:100%;min-height:48px}
+.train{overflow:hidden}
+.composition-wrap{min-width:0}
+.carriages.compact{-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.detail-btn{min-height:46px}
+@media(max-width:600px){
+ main{max-width:560px;padding-top:8px}
+ .hero{border-radius:16px;padding:17px 16px;margin-top:4px}
+ .hero h1{font-size:1.28rem;line-height:1.3}
+ .route{font-size:.94rem}
+ .panel{padding:12px;border-radius:14px}
+ .direction-picker{gap:7px}
+ .direction-option{font-size:.76rem;padding:9px 7px;min-height:58px}
+ .controls{grid-template-columns:1fr 1fr;gap:8px}
+ .field{font-size:.75rem}
+ .train{padding:12px;border-radius:14px}
+ .train-top{gap:7px}
+ .time{font-size:clamp(1.18rem,5.3vw,1.42rem);white-space:nowrap}
+ .train-name{font-size:.78rem}
+ .badge{font-size:.7rem;padding:6px 8px}
+ .facts{gap:6px}
+ .fact{font-size:.76rem;padding:7px 8px}
+ .composition-wrap{padding:7px 5px}
+ .carriage-mini{flex-basis:23px}
+ #status{font-size:.75rem}
+ .note{font-size:.72rem}
+}
+@media(max-width:360px){
+ .controls{grid-template-columns:1fr}
+ .direction-option{font-size:.72rem}
+ .train-top{flex-wrap:wrap}
+ .badge{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+
+/* Interface RailView – lisibilité renforcée */
+.train{padding:16px 14px;border-radius:16px}
+.train-top{display:block}
+.train-main{width:100%;min-width:0}
+.time{font-size:clamp(1.75rem,7vw,2.18rem);font-weight:900;letter-spacing:-.045em;line-height:1.15;white-space:nowrap;color:#142c42}
+.time .arrow{font-size:.72em;color:#8092a2;padding:0 2px}
+.journey-duration{font-size:.48em;vertical-align:middle;letter-spacing:-.01em;margin-left:3px}
+.train-name{font-size:.82rem;margin-top:6px;color:#627487;font-weight:650}
+.status-line{margin-top:9px}
+.status-line .badge{display:inline-flex;font-size:.82rem;padding:6px 11px;min-height:30px;align-items:center}
+.platform-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.platform-box{background:#edf3f8;border:1px solid #d9e3ec;border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.platform-box small{font-size:.63rem;letter-spacing:.07em;font-weight:800;color:#61768a}
+.platform-box strong{font-size:1.13rem;line-height:1.15;color:#18344c;font-weight:900;white-space:nowrap}
+.expected-line{margin-top:11px;padding:9px 11px;border-radius:10px;background:#f6f8fa;color:#40566a;font-size:.9rem}
+.expected-line span{font-weight:750;color:#52677b}
+.expected-line b{font-size:1rem;color:#203b52}
+.expected-line small{font-size:.75rem;color:#718295}
+.main-composition{margin-top:11px}
+.composition-disclosure{background:#e8edf2;border:1px solid #d5dee6;border-radius:10px;color:#263d51;overflow:hidden}
+.composition-disclosure summary{list-style:none;cursor:pointer;min-height:42px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:800;color:#263d51}
+.composition-disclosure summary::-webkit-details-marker{display:none}
+.composition-disclosure summary:after{content:"＋";font-size:1.05rem;color:#526a80}
+.composition-disclosure[open] summary:after{content:"−"}
+.composition-disclosure summary span{margin-left:auto;margin-right:8px;font-size:.72rem;color:#62788d;font-weight:650}
+.composition-content{padding:0 8px 8px;color:#263d51}
+.composition-content .composition-wrap{background:#dce4eb;border-color:#c5d0da}
+.composition-content .composition-title{color:#263d51}
+.detail-btn{margin-top:8px;background:#f5f7f9;color:#52677b;border-color:#e1e7ec;min-height:42px;font-size:.8rem}
+@media(max-width:390px){
+ .time{font-size:clamp(1.58rem,6.6vw,1.9rem)}
+ .platform-box{padding:8px 9px}
+ .platform-box strong{font-size:1.02rem}
+}
+
+
+/* Présentation simplifiée : voie de départ, statut et composition visibles */
+.platform-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.platform-box{flex:0 0 auto;min-width:76px;padding:8px 13px;background:#e4edf5;border:1px solid #c5d5e3}
+.platform-box small{font-size:.62rem;letter-spacing:.06em}
+.platform-box strong{font-size:1.22rem}
+.platform-row .badge{font-size:.78rem}
+.composition-disclosure{background:#dce8f2;border:1px solid #aebfd0;color:#17364f}
+.composition-content{padding:10px;color:#17364f}
+.composition-content .composition-wrap{background:#c5d6e5;border:1px solid #9db4c9}
+.composition-content .composition-title{color:#17364f;font-size:.95rem}
+.composition-content .composition-title strong{font-weight:900}
+.composition-content .composition-caption{color:#17364f;font-weight:750}
+.composition-content .carriage-body{background:#174d78;border-color:#0d3554}
+.composition-content .carriage-mini.double .deck-label{color:#102f49}
+@media(max-width:390px){.journey-duration{font-size:1.6rem}}
+
+/* Bulletin des trois derniers trains du même trajet */
+.line-status{margin:10px 0 12px}
+.line-status-card{background:#fff;border:1px solid #dce5ed;border-radius:15px;padding:13px 14px;box-shadow:0 3px 12px #172b3f08}
+.line-status-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.line-status-title{font-weight:900;color:#18344c}
+.line-status-summary{font-size:.9rem;color:#40566a;margin-top:5px}
+.line-status-toggle{margin-top:10px;width:100%;text-align:left;background:#edf3f8;color:#1b527e;border:1px solid #d7e2eb;border-radius:9px;padding:10px 12px;font-weight:800}
+.line-history{margin-top:10px;border-top:1px solid #e1e8ef;padding-top:8px}
+.history-row{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:center;padding:9px 2px;border-bottom:1px solid #edf1f4}
+.history-open{display:block;width:100%;text-align:left;background:transparent;color:inherit;padding:0;min-height:0;border-radius:0;font-weight:400}.history-open:active{opacity:.72}.history-open-label{font-size:.72rem;color:#1769aa;font-weight:800;margin-top:5px}
+.past-detail{grid-column:1/-1;background:#f5f8fb;border:1px solid #e1e8ef;border-radius:10px;padding:10px;margin:2px 0 5px}.past-stop{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e5ebf0;font-size:.9rem}.past-stop:last-child{border-bottom:0}.past-stop-name{font-weight:750;color:#203b52;display:block}.past-stop-time{display:block;font-size:.82rem;color:#718295;margin-top:3px;font-variant-numeric:tabular-nums}.past-stop-right{display:flex;align-items:center;gap:9px}.past-stop-check{font-size:1.15rem;font-weight:900;color:#16834a}.past-stop-pending{font-size:1rem;color:#8998a7}.past-stop-delay{font-size:1.05rem;font-weight:900;white-space:nowrap;padding:5px 9px;border-radius:999px;background:#e8f4ed;color:#16834a}.past-stop-delay.medium{background:#fff0df;color:#c77700}.past-stop-delay.late{background:#fde9e7;color:#c62828}.past-stop-delay.unknown{background:#edf1f5;color:#596b7d}
+.history-time{font-weight:850;color:#203b52;font-variant-numeric:tabular-nums}
+.history-route{font-size:.76rem;color:#718295;margin-top:2px}
+.history-detail{font-size:.84rem;color:#40566a}
+.past-update{margin-top:10px;width:100%;background:#eef4f9;color:#1b527e;text-align:center;font-size:.82rem}.history-foot{font-size:.72rem;color:#75879a;margin-top:8px;line-height:1.35}
+.line-status .badge{font-size:1.02rem;font-weight:900;padding:8px 11px;min-width:76px;text-align:center}.line-status .history-detail b{font-size:1rem}.line-status .history-open-label{font-size:.78rem}
+
+/* État de ligne mis en avant */
+.line-status-card{padding:15px 15px 13px;border:1px solid #cbd8e3}
+.line-status-title{font-size:.72rem;letter-spacing:.11em;font-weight:900;color:#63788b}
+.line-status-verdict{font-size:1.35rem;line-height:1.15;font-weight:950;letter-spacing:-.035em;margin-top:7px}
+.line-status-verdict.good{color:#137044}
+.line-status-verdict.medium{color:#a65a00}
+.line-status-verdict.bad{color:#b42318}
+.line-status-verdict.unknown{color:#65788b}
+.line-status-summary{font-size:.86rem;line-height:1.4;margin-top:7px}
+.line-status-toggle{font-size:.86rem;margin-top:12px}
+</style></head>
+<body><main>
+<header class="hero">
+ <div class="brand">RailView · Belgique</div>
+ <h1>Bonjour Anne-Françoise,<br>Je te souhaite un bon trajet.</h1>
+ <div class="route" id="routeLabel">Ottignies → Bruxelles-Nord</div>
+</header>
+<section class="panel">
+ <div class="direction-picker" role="group" aria-label="Sens du trajet">
+  <button id="outbound" class="direction-option active" aria-pressed="true">Aller · Ottignies → Bruxelles-Nord</button>
+  <button id="inbound" class="direction-option secondary" aria-pressed="false">Retour · Bruxelles-Nord → Ottignies</button>
+ </div>
+ <div class="controls">
+  <label class="field">Date de voyage<input id="date" type="date"></label>
+  <label class="field">Départs à partir de<input id="time" type="time"></label>
+ </div>
+ <div class="actions">
+  <button id="refresh">↻ Actualiser maintenant</button>
+ </div>
+</section>
+<div id="status"><span><i class="pulse"></i>Prêt à rechercher</span><span id="updated"></span></div>
+<section id="line-status" class="line-status"></section><section id="results"></section>
+<p class="note">Astuce iPhone : dans Safari, utilise Partager puis « Sur l’écran d’accueil » pour créer une icône RailView. Données iRail / SNCB. Les détails de circulation et la composition sont chargés uniquement à la demande afin de limiter les requêtes. La position indique la dernière gare dont le passage est confirmé par les données disponibles ; ce n'est pas un GPS en continu. La longueur n'est affichée que si la composition la fournit.</p>
+</main>
+<script>
+const API='https://api.irail.be/v1/';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+let from='Ottignies',to='Brussel-Noord',timer=null,loading=false,lineHistoryCache=null,lineHistoryCacheKey='';
+// iRail autorise 3 requêtes/seconde/IP. On espace volontairement toutes les requêtes.
+let apiQueue=Promise.resolve(),lastApiRequestAt=0;
+const API_MIN_INTERVAL=450;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const fmtTime=ts=>{const d=new Date(Number(ts)*1000);return Number.isNaN(+d)?'—':d.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'})};
+const fmtDate=d=>`${pad(d.getDate())}${pad(d.getMonth()+1)}${String(d.getFullYear()).slice(-2)}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>!v?[]:Array.isArray(v)?v:[v];
+const minutes=sec=>Math.round(Number(sec||0)/60);
+const isFlag=v=>v===true||v===1||v==='1'||String(v??'').toLowerCase()==='true';
+function setStatus(msg,updated=''){ $('status').innerHTML=`<span><i class="pulse"></i>${esc(msg)}</span><span id="updated">${esc(updated)}</span>`; }
+async function getJSON(path,params){
+ const u=new URL(path,API);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+ const run=async()=>{
+  let response;
+  for(let attempt=0;attempt<3;attempt++){
+   const elapsed=Date.now()-lastApiRequestAt;
+   if(elapsed<API_MIN_INTERVAL)await wait(API_MIN_INTERVAL-elapsed);
+   lastApiRequestAt=Date.now();
+   response=await fetch(u,{headers:{Accept:'application/json'}});
+   if(response.status!==429)break;
+   const retry=Number(response.headers.get('Retry-After'));
+   await wait(Number.isFinite(retry)&&retry>0?retry*1000:2000*Math.pow(2,attempt));
+  }
+  const raw=await response.text();let j;try{j=JSON.parse(raw)}catch{throw Error(`Réponse iRail illisible (HTTP ${response.status})`)}
+  if(!response.ok)throw Error(response.status===429?'iRail limite temporairement les requêtes. Réessaie dans une minute.':(j.message||j.exception||`Erreur iRail ${response.status}`));
+  return j;
+ };
+ const result=apiQueue.then(run,run);
+ apiQueue=result.catch(()=>{});
+ return result;
+}
+function trainId(c){return c?.departure?.vehicle||c?.arrival?.vehicle||''}
+function shortId(v){return (v||'').split('.').pop()||'Train'}
+function statusBadge(d,a){
+ if(d.canceled==='1'||a.canceled==='1')return ['Supprimé','cancel'];
+ const known=d.delay!==undefined&&d.delay!==null&&d.delay!=='';
+ if(!known)return ['Retard non communiqué','unknown'];
+ const n=minutes(d.delay);
+ return n>0?[`+${n} min`,'late']:[`À l’heure`,''];
+}
+function direct(c){return Number(c?.vias?.number||0)===0 && !(c?.departure?.walking==='1') && !(c?.arrival?.walking==='1')}
+function render(list){
+ const root=$('results');
+ if(!list.length){root.innerHTML='<div class="empty">Aucun train direct trouvé dans les prochaines heures pour ce sens et cette date.</div>';return}
+ root.innerHTML=list.map((c,i)=>{
+  const d=c.departure||{},a=c.arrival||{},[label,cls]=statusBadge(d,a);
+  const depDelay=d.delay!==undefined?minutes(d.delay):null,arrDelay=a.delay!==undefined?minutes(a.delay):null;
+  const id=shortId(trainId(c)),depPlatform=d.platform&&d.platform!=='?'?d.platform:'—',arrPlatform=a.platform&&a.platform!=='?'?a.platform:'—';
+  const dur=Math.round(Number(c.duration||0)/60),detailId='detail-'+i;
+  const delayInfo=(depDelay!==null&&depDelay>0)||(arrDelay!==null&&arrDelay>0);
+  return `<article class="train" data-index="${i}">
+   <div class="train-top">
+    <div class="train-main">
+     <div class="time">${fmtTime(d.time)} <span class="arrow">→</span> ${fmtTime(a.time)} <span class="journey-duration ${dur<35?'duration-fast':dur<45?'duration-medium':'duration-slow'}">· ${dur} min</span></div>
+     <div class="train-name">${esc(id)} · sans changement</div>
+     </div>
+   <div class="platform-row">
+    <div class="platform-box"><small>DÉPART</small><strong>${esc(depPlatform)}</strong></div>
+    <span class="badge ${cls}">${label}</span>
+   </div>
+   <div class="expected-line"><span>Retard à l’arrivée :</span> <b>${arrDelay===null?'non communiqué':arrDelay>0?'+'+arrDelay+' min':arrDelay<0?arrDelay+' min':'à l’heure'}</b>${arrDelay!==null&&arrDelay>0?` <small>· arrivée estimée ${fmtTime(Number(a.time)+Number(a.delay||0))}</small>`:''}</div>
+   <div class="main-composition" id="composition-${i}"><div class="composition-loading">Composition : chargement…</div></div>
+   <button class="detail-btn" data-detail="${i}">＋ Autres informations <span>Afficher</span></button>
+   <div class="detail" id="${detailId}" hidden>Chargement des informations…</div>
+  </article>`;
+ }).join('');
+ root.querySelectorAll('[data-detail]').forEach(b=>b.addEventListener('click',()=>loadTrainDetails(Number(b.dataset.detail),list,b)));
+ list.forEach((c,i)=>loadComposition(i,c));
+}
+function compositionMarkup(data){
+ const segments=arr(data.composition?.segments?.segment);
+ if(!segments.length)return '<div class="composition-caption">Composition non communiquée</div>';
+
+ // Les segments représentent des portions de trajet. On en choisit un seul :
+ // ne jamais additionner des segments qui pourraient décrire la même rame.
+ const norm=v=>(v||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const routeFrom=norm(from),routeTo=norm(to);
+ const matches=(a,b)=>{
+  const o=norm(a),d=norm(b);
+  return !!o&&!!d&&(o===routeFrom||o.includes(routeFrom)||routeFrom.includes(o))&&
+         (d===routeTo||d.includes(routeTo)||routeTo.includes(d));
+ };
+ let chosen=segments.find(seg=>matches(seg.origin?.standardname||seg.origin?.name,seg.destination?.standardname||seg.destination?.name));
+ const routeMatch=!!chosen;
+ if(!chosen)chosen=segments[0];
+ const units=arr(chosen.composition?.units?.unit);
+ if(!units.length)return '<div class="composition-caption">Composition non communiquée pour ce tronçon</div>';
+
+ const materialText=units.map(u=>[
+  u.materialType?.parent_type,u.materialType?.name,u.parentMaterialSubTypeName,
+  u.materialSubTypeName,u.typeDescriptionFr
+ ].filter(Boolean).join(' ')).join(' ');
+ const modelOf=u=>{
+  const raw=[u.materialType?.parent_type,u.materialType?.name,u.parentMaterialSubTypeName,u.materialSubTypeName,u.typeDescriptionFr].filter(Boolean).join(' ');
+  const m=raw.match(/AM\s?0?8M?|M[567][A-Z0-9_-]*|AM\s?96|AM\s?80|AR\s?41|DESIRO\s?ML/i);
+  if(!m)return '';
+  return m[0].replace(/\s/g,'').replace(/^AM08M?$/i,'AM08').toUpperCase();
+ };
+ const models=[...new Set(units.map(modelOf).filter(Boolean))];
+ const modelLabel=models.length===1?models[0]:models.length>1?'Matériel mixte':'Modèle non identifié';
+
+ // Niveau double seulement si une famille de matériel à deux niveaux est explicitement identifiée.
+ const doubleDeck=/\bM[567][A-Z0-9_-]*|DOSTO|DOUBLE.?DECK|DEUX.?NIVEAUX/i.test(materialText);
+ const knownSingle=/AM0?8|DESIRO.?ML|AM.?96|AM.?80|AR.?41/i.test(materialText);
+ const levelLabel=doubleDeck?'Deux niveaux':knownSingle?'Un niveau':'Nombre de niveaux non confirmé';
+ const totalLength=units.reduce((sum,u)=>sum+Number(u.lengthInMeter||0),0);
+ const count=units.length;
+
+ let html='<div class="composition-title"><strong>Train</strong><span>'+count+' voiture(s) annoncée(s)</span></div>';
+ html+='<div class="composition-wrap"><div class="direction-label"><span>→</span></div><div class="carriages compact">';
+ units.forEach((u,ui)=>{
+  const carNo=u.positionInComposition||String(ui+1);
+  html+=`<div class="carriage-mini ${doubleDeck?'double':''}" title="Élément ${esc(carNo)}${modelLabel!=='Modèle non identifié'?' · '+esc(modelLabel):''}">`;
+  if(doubleDeck)html+='<span class="deck-label">H</span><span class="carriage-body"></span><span class="deck-label">B</span>';
+  else html+='<span class="carriage-body"></span>';
+  html+='</div>';
+ });
+ html+='</div><div class="direction-label end"><span>→</span></div></div>';
+ html+=`<div class="composition-caption"><strong>${levelLabel}</strong>${totalLength>0?' · longueur estimée : env. '+Math.round(totalLength)+' m':''}${modelLabel!=='Modèle non identifié'?' · '+esc(modelLabel):''}</div>`;
+ if(count>12)html+='<div class="composition-warning">Attention : nombre élevé d’éléments déclaré par iRail. À confirmer avec la composition SNCB.</div>';
+ if(segments.length>1&&!routeMatch)html+='<div class="composition-caption">Le tronçon affiché n’a pas pu être associé avec certitude au trajet complet.</div>';
+ return html;
+}
+async function loadComposition(i,c){
+ const box=$('composition-'+i),vehicle=trainId(c);
+ if(!box||!vehicle)return;
+ try{
+  const date=fmtDate(new Date($('date').value+'T12:00:00'));
+  const data=await getJSON('composition/',{id:shortId(vehicle),date,format:'json',lang:'fr'});
+  box.innerHTML=`<div class="composition-disclosure"><div class="composition-content">${compositionMarkup(data)}</div></div>`;
+ }catch(e){box.innerHTML='<div class="composition-caption">Composition indisponible</div>'}
+}
+
+function renderLineStatus(items,message,kind='unknown',stamp='',alerts=[]){
+ const box=$('line-status'); if(!box)return;
+ if(!items||!items.length){
+  const alertHtml=alerts?.length?`<div class="line-history" style="border-top:1px solid #e1e8ef;margin-top:12px;padding-top:10px"><strong>Informations réseau</strong>${alerts.map(a=>`<div class="history-detail" style="margin-top:7px"><b>${esc(a.title)}</b>${a.description?`<div>${esc(a.description)}</div>`:''}</div>`).join('')}</div>`:'';
+  box.innerHTML=`<div class="line-status-card"><div class="line-status-title">ÉTAT DE LA LIGNE</div><div class="line-status-verdict unknown">INFORMATION INDISPONIBLE</div><div class="line-status-summary">${esc(message||'Les départs précédents ne sont pas disponibles.')}</div>${alertHtml}</div>`;
+  return;
+ }
+ const known=items.filter(x=>!x.canceled&&x.delay!==null);
+ const maxDelay=known.length?Math.max(...known.map(x=>x.delay)):null;
+ // Le bulletin juge la ligne sur le retard le plus élevé des trois derniers trains connus.
+ // Jusqu'à 5 minutes incluses : circulation normale.
+ let label=kind==='good'?'CIRCULATION NORMALE':kind==='medium'?'RETARDS MODÉRÉS':kind==='bad'?'PERTURBATIONS': 'SITUATION PARTIELLE';
+ const summary=`Sur les ${items.length} derniers trains : ${maxDelay===null?'retard non communiqué':maxDelay<=0?'aucun retard constaté':`retard maximum constaté : +${maxDelay} min`}`;
+ const rows=items.map((x,i)=>{const delayTone=x.delay===null?'unknown':x.delay<3?'':'late';const delayClass=x.delay!==null&&x.delay>10?'badge-red':delayTone;return `<div class="history-row"><div class="history-time">${esc(x.time)}</div><div><button class="history-open" data-past-index="${i}"><div class="history-detail"><b>${esc(x.name)}</b> · ${esc(x.canceled?'Train supprimé':x.left?'Parti':'Départ non confirmé')}</div><div class="history-open-label">＋ Voir les arrêts et les retards</div></button></div><span class="badge ${x.canceled?'cancel':delayClass}">${esc(x.canceled?'Supprimé':x.delay===null?'Inconnu':x.delay===0?'0 min':`${x.delay>0?'+':''}${x.delay} min`)}</span><div class="past-detail" id="past-detail-${i}" hidden></div></div>`;}).join('');
+ const alertHtml=alerts?.length?`<div class="line-history" style="border-top:1px solid #e1e8ef;margin-top:12px;padding-top:10px"><strong>Informations réseau</strong>${alerts.map(a=>`<div class="history-detail" style="margin-top:7px"><b>${esc(a.title)}</b>${a.description?`<div>${esc(a.description)}</div>`:''}</div>`).join('')}</div>`:'';
+ box.innerHTML=`<div class="line-status-card"><div class="line-status-title">ÉTAT DE LA LIGNE</div><div class="line-status-verdict ${kind}">${label}</div><div class="line-status-summary">${summary}</div><button class="line-status-toggle" id="history-toggle">＋ Comprendre la situation · 3 derniers trains</button><div class="line-history" id="line-history" hidden>${rows}<div class="history-foot">Touchez un train pour consulter les arrêts intermédiaires, leur confirmation et le retard au départ. Les trains S sont inclus ; les trains L et CR sont exclus. Les retards affichés proviennent des données iRail. ${stamp?`Données reçues à ${esc(stamp)}.`:''}</div></div>${alertHtml}</div>`;
+ $('history-toggle').addEventListener('click',()=>{const h=$('line-history');h.hidden=!h.hidden;$('history-toggle').textContent=h.hidden?'＋ Comprendre la situation · 3 derniers trains':'− Masquer les 3 derniers trains';});
+ box.querySelectorAll('[data-past-index]').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.pastIndex),detail=$('past-detail-'+i),item=items[i];if(!detail)return;detail.hidden=!detail.hidden;btn.querySelector('.history-open-label').textContent=detail.hidden?'＋ Voir le parcours et l’évolution du retard':'− Masquer le parcours';if(!detail.hidden&&!detail.dataset.loaded){detail.innerHTML=renderPastJourney(item);detail.dataset.loaded='1';}
+ if(!detail.hidden){const update=detail.querySelector('[data-update-past]');if(update&&!update.dataset.bound){update.dataset.bound='1';update.addEventListener('click',()=>refreshPastTrain(item,detail,update));}}}));
+}
+function renderPastJourney(item){
+ if(item.canceled)return `<div class="history-foot">Train supprimé : aucun parcours effectué à consulter.</div>`;
+ const stops=arr(item.vehicleData?.stops?.stop);
+ if(!stops.length)return '<div class="history-foot">iRail ne fournit pas le détail des arrêts pour ce train.</div>';
+ const key=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const stationInfo=st=>{const v=st?.station;return {name:typeof v==='string'?v:(v?.name||v?.standardname||st?.name||'Gare non identifiée'),id:typeof v==='object'?(v?.id||''):''}};
+ const aliases={ottignies:['ottignies'],brusselnoord:['brusselnoord','bruxellesnord','brusselsnorth']};
+ const matches=(st,wanted)=>{const info=stationInfo(st),k=key(info.name),wantedKey=key(wanted);const accepted=aliases[wantedKey]||[wantedKey];return accepted.includes(k)||accepted.includes(key(info.id))};
+ const start=stops.findIndex(st=>matches(st,item.from));
+ const end=stops.findIndex((st,i)=>i>start&&matches(st,item.to));
+ if(start<0||end<0){
+  const names=stops.map(st=>stationInfo(st).name).filter(Boolean);
+  return `<div class="history-foot">Le parcours iRail a bien été récupéré, mais les gares d’Ottignies et de Bruxelles-Nord n’ont pas pu être identifiées ensemble. Arrêts reçus : ${esc(names.join(' · ')||'noms indisponibles')}.</div>`;
+ }
+ const segment=stops.slice(start+1,end+1); // arrêts intermédiaires et arrivée à Bruxelles-Nord
+ if(!segment.length)return '<div class="history-foot">Aucun arrêt intermédiaire n’est renseigné pour ce trajet.</div>';
+ const rows=segment.map((st,index)=>{
+  const info=stationInfo(st),name=info.name;
+  const isDestination=index===segment.length-1;
+  const dRaw=st.departureDelay;
+  const has=(v)=>v!==undefined&&v!==null&&v!=='';
+  const arrived=st.arrived==='1'||st.arrived===1,left=st.left==='1'||st.left===1;
+  const canceled=st.arrivalCanceled==='1'||st.departureCanceled==='1'||st.canceled==='1';
+  const completed=arrived||left;
+  const delay=has(dRaw)?minutes(dRaw):null;
+  const delayClass=delay===null?'unknown':delay<3?'':delay<=10?'medium':'late';
+  const delayLabel=canceled?'Supprimé':delay===null?'—':delay===0?'0 min':`${delay>0?'+':''}${delay} min`;
+  const scheduled=Number(st.time||st.scheduledDepartureTime||st.scheduledArrivalTime||0);
+  const timeLabel=scheduled?fmtTime(scheduled):'Heure non disponible';
+  const delayBadge=isDestination&&!has(dRaw)?'':`<span class="past-stop-delay ${delayClass}">${esc(delayLabel)}</span>`;
+  return `<div class="past-stop"><span><span class="past-stop-name">${esc(name)}</span><span class="past-stop-time">${esc(timeLabel)}</span></span><span class="past-stop-right">${canceled?'<span class="past-stop-pending">✕</span>':completed?'<span class="past-stop-check">✓</span>':'<span class="past-stop-pending">…</span>'}${delayBadge}</span></div>`;
+ }).join('');
+ return `<div><b>Parcours jusqu’à ${esc(item.to||'Bruxelles-Nord')}</b>${rows}<button type="button" class="past-update" data-update-past>↻ Actualiser ce train</button><div class="history-foot">Heure prévue · ✓ arrêt effectué · retard au départ des arrêts intermédiaires.</div></div>`;
+}
+async function refreshPastTrain(item,detail,button){
+ if(!item.vehicleId){button.textContent='Identifiant indisponible';return;}
+ button.disabled=true;button.textContent='Actualisation…';
+ try{
+  const v=await getJSON('vehicle/',{id:item.vehicleId,date:item.date||fmtDate(new Date($('date').value+'T12:00:00')),format:'json',lang:'fr'});
+  item.vehicleData=v;
+  detail.innerHTML=renderPastJourney(item);
+  const next=detail.querySelector('[data-update-past]');
+  if(next){next.addEventListener('click',()=>refreshPastTrain(item,detail,next));}
+ }catch(e){button.disabled=false;button.textContent='Réessayer · données indisponibles';}
+}
+async function loadLineHistory(dateValue){
+ const box=$('line-status');
+ const now=new Date();
+ const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+ if(dateValue!==today){renderLineStatus([], 'Le bulletin concerne uniquement les trains déjà partis aujourd’hui.');return;}
+ const key=`${from}|${to}|${today}`;
+ if(lineHistoryCacheKey===key&&lineHistoryCache&&Date.now()-lineHistoryCache.at<900000){
+  renderLineStatus(lineHistoryCache.items,lineHistoryCache.message,lineHistoryCache.kind,lineHistoryCache.stamp,lineHistoryCache.alerts);return;
+ }
+ box.innerHTML='<div class="line-status-card"><div class="line-status-title">ÉTAT DE LA LIGNE</div><div class="line-status-verdict unknown">ANALYSE EN COURS…</div><div class="line-status-summary">Recherche des départs de la journée et vérification des parcours…</div></div>';
+ try{
+  const nowSec=Math.floor(Date.now()/1000);
+  const stationKey=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const fromKey=stationKey(from),toKey=stationKey(to);
+  const stationValues=x=>{
+   if(!x)return [];
+   if(typeof x==='string')return [x];
+   return [x.name,x.standardname,x.station].filter(Boolean);
+  };
+  const matchesStation=(stop,wantedKey)=>{
+   const vals=stationValues(stop?.station||stop);
+   return vals.some(v=>{
+    const k=stationKey(String(v));
+    if(wantedKey==='brusselnoord')return k==='brusselnoord'||k==='bruxellesnord';
+    if(wantedKey==='ottignies')return k==='ottignies';
+    return k===wantedKey;
+   });
+  };
+  const fmtApiDate=fmtDate(now);
+  // Le liveboard est interrogé par tranches de la journée : demander 00:00
+  // seul ne renvoie pas toujours l'ensemble des départs sur iRail.
+  const pad4=n=>String(Math.max(0,Math.min(2359,n))).padStart(4,'0');
+  const nowHHMM=now.getHours()*100+now.getMinutes();
+  const toMinutes=hhmm=>Math.floor(hhmm/100)*60+(hhmm%100);
+  const fromMinutes=m=>{m=(m+1440)%1440;return pad4(Math.floor(m/60)*100+(m%60));};
+  // Plages fixes + deux recherches centrées sur les départs récents.
+  // Les plages fixes seules pouvaient manquer un train annulé juste avant
+  // 16:00 lorsque le tableau de 12:00 était tronqué.
+  const slots=[...new Set(['0000','0400','0800','1200','1600','2000',
+   fromMinutes(toMinutes(nowHHMM)-25),fromMinutes(toMinutes(nowHHMM)-55),
+   fromMinutes(toMinutes(nowHHMM)-85)])];
+  const boards=await Promise.all(slots.map(time=>getJSON('liveboard/',{
+   station:from,date:fmtApiDate,time,arrdep:'departure',format:'json',lang:'fr'
+  }).catch(()=>null)));
+  const departureMap=new Map();
+  boards.forEach(board=>{
+   arr(board?.departures?.departure).forEach(d=>{
+    const ts=Number(d.time||0),vehicle=d.vehicleinfo?.id||d.vehicleinfo?.URI||d.vehicle||'';
+    const canceled=[d.canceled,d.cancelled,d.departureCanceled,d.departurecancelled].some(isFlag)
+      || /annul|supprim/i.test(String(d.departureStatus||d.status||d.message||''));
+    if(ts>0&&ts<=nowSec&&(vehicle||canceled)){
+     const keyId=String(vehicle||`CANCELED-${ts}-${d.vehicleinfo?.shortname||d.vehicleinfo?.name||'train'}`);
+     const old=departureMap.get(keyId);
+     if(!old||ts>Number(old.time||0))departureMap.set(keyId,d);
+    }
+   });
+  });
+  const candidates=[...departureMap.values()].sort((a,b)=>{
+   const ac=[a.canceled,a.cancelled,a.departureCanceled,a.departurecancelled].some(isFlag);
+   const bc=[b.canceled,b.cancelled,b.departureCanceled,b.departurecancelled].some(isFlag);
+   if(ac!==bc)return ac?-1:1;
+   return Number(b.time)-Number(a.time);
+  }).slice(0,60);
+  const checked=[];
+  for(const d of candidates){
+   const vehicle=d.vehicleinfo?.id||d.vehicleinfo?.URI||d.vehicle||'';
+   const type=String(d.vehicleinfo?.type||d.type||'').trim().toUpperCase();
+   const short=String(d.vehicleinfo?.shortname||d.vehicleinfo?.name||vehicle).toUpperCase();
+   // Les trains S sont désormais inclus à la demande de l’utilisateur.
+   // On continue d’écarter les catégories L et CR.
+   if(/^(L|CR)\s*[\d-]*$/i.test(type) || /^(L|CR)\s*\d/i.test(short))continue;
+   // iRail indique parfois une annulation directement dans le liveboard.
+   // Un train annulé ne peut pas toujours être ouvert via /vehicle : il faut
+   // donc l'ajouter ici, sans appeler cet endpoint.
+   const canceledOnBoard=[d.canceled,d.cancelled,d.departureCanceled,d.departurecancelled].some(isFlag)
+    || /annul|supprim/i.test(String(d.departureStatus||d.status||d.message||''));
+   if(canceledOnBoard){
+    const depTs=Number(d.time||0);
+    if(depTs>0&&depTs<=nowSec){
+     checked.push({
+      time:fmtTime(depTs),timestamp:depTs,
+      name:d.vehicleinfo?.shortname||shortId(vehicle),
+      from,to,delay:null,arrivalDelay:null,
+      arrived:false,left:false,canceled:true,
+      vehicleData:null,type,vehicleId:vehicle,date:fmtApiDate,
+      liveboardData:d,source:'liveboard'
+     });
+    }
+    if(checked.length===3)break;
+    continue;
+   }
+   try{
+    const v=await getJSON('vehicle/',{id:vehicle,date:fmtApiDate,format:'json',lang:'fr'});
+    const stops=arr(v.stops?.stop);
+    const fromIndex=stops.findIndex(st=>matchesStation(st,fromKey));
+    const toIndex=stops.findIndex((st,i)=>i>fromIndex&&matchesStation(st,toKey));
+    const liveCanceled=[d.canceled,d.cancelled,d.departureCanceled,d.departurecancelled].some(isFlag);
+    if((fromIndex<0||toIndex<0)&&!liveCanceled)continue;
+    const fromStop=fromIndex>=0?stops[fromIndex]:{};
+    const toStop=toIndex>=0?stops[toIndex]:{};
+    const depTs=Number(d.time||0);
+    if(!depTs||depTs>nowSec)continue;
+    // Ne compter que les trains dont le départ est explicitement confirmé.
+    // Une heure théorique passée ne prouve pas que le train a quitté la gare.
+    const hasLeft=[fromStop.left,d.left].some(isFlag);
+    const canceled=liveCanceled||[fromStop.departureCanceled,fromStop.canceled,d.canceled].some(isFlag);
+    if(!hasLeft&&!canceled)continue; // Un départ non confirmé est retenu uniquement si le train est supprimé.
+    // Ne jamais déduire une arrivée de l'heure théorique : iRail fournit
+    // un indicateur explicite arrived sur l'arrêt de destination.
+    const arrived=isFlag(toStop.arrived);
+    // Le détail Vehicle porte le retard de l'arrêt précis d'Ottignies.
+    // Le liveboard sert de repli uniquement si ce champ n'est pas communiqué.
+    const vehicleDepDelay=fromStop.departureDelay;
+    const depDelayRaw=vehicleDepDelay!==undefined&&vehicleDepDelay!==null&&vehicleDepDelay!==''?vehicleDepDelay:d.delay;
+    const arrDelayRaw=toStop.arrivalDelay??toStop.delay;
+    const depDelay=depDelayRaw!==undefined&&depDelayRaw!==null&&depDelayRaw!==''?minutes(depDelayRaw):null;
+    const arrDelay=arrDelayRaw!==undefined&&arrDelayRaw!==null&&arrDelayRaw!==''?minutes(arrDelayRaw):null;
+    checked.push({
+     time:fmtTime(depTs),timestamp:depTs,name:d.vehicleinfo?.shortname||shortId(vehicle),
+     from,to,delay:depDelay,arrivalDelay:arrived?arrDelay:null,
+     arrived,left:hasLeft,canceled,
+     vehicleData:v,type,vehicleId:vehicle,date:fmtApiDate,liveboardData:d
+    });
+    if(checked.length===3)break;
+   }catch(e){/* Train non vérifiable : ne pas inventer son passage sur le trajet. */}
+  }
+  checked.sort((a,b)=>b.timestamp-a.timestamp);
+  const alerts=[]; // Les incidents réseau ne sont plus affichés dans le bulletin standard.
+  const known=checked.filter(x=>!x.canceled&&x.delay!==null);
+  const avg=known.length?known.reduce((n,x)=>n+x.delay,0)/known.length:null;
+  const maxDelay=known.length?Math.max(...known.map(x=>x.delay)):null;
+  let kind=checked.length<3||maxDelay===null?'unknown':maxDelay<=5?'good':maxDelay<=10?'medium':'bad';
+  const stamp=fmtTime(Date.now()/1000);
+  const message=checked.length?'':'Aucun départ passé n’a pu être confirmé sur le trajet. Le tableau iRail ne fournit peut-être pas l’historique complet pour cette journée.';
+  lineHistoryCache={items:checked,kind,at:Date.now(),stamp,alerts,message};lineHistoryCacheKey=key;
+  renderLineStatus(checked,message,kind,stamp,alerts);
+ }catch(e){renderLineStatus([], 'Impossible de récupérer les départs et les parcours. '+e.message);}
+}
+let lineHistoryLoaded=false;
+async function load(){
+ if(loading)return;loading=true;
+ const btn=$('refresh');btn.disabled=true;btn.textContent='Mise à jour…';setStatus('Recherche des trains directs…');
+ $('routeLabel').textContent=`${from} → ${to}`;
+ try{
+  const date=$('date').value,time=$('time').value.replace(':','');
+  const data=await getJSON('connections/',{from,to,date:fmtDate(new Date(date+'T12:00:00')),time,timesel:'departure',format:'json',lang:'fr',typeOfTransport:'automatic',results:'30'});
+  const list=arr(data.connection??data.connections?.connection).filter(direct)
+    .filter(c=>Number(c.departure?.time)>=Math.floor(Date.now()/1000))
+    .sort((a,b)=>Number(a.departure.time)-Number(b.departure.time));
+  render(list);
+  if(!lineHistoryLoaded){lineHistoryLoaded=true;loadLineHistory(date);}
+  setStatus(`${list.length} train(s) direct(s) · trains attendus actualisés`,data.timestamp?`Données ${fmtTime(data.timestamp)}`:'');
+ }catch(e){$('results').innerHTML=`<div class="error">${esc(e.message)}</div>`;setStatus('Erreur lors de la mise à jour');}
+ finally{loading=false;btn.disabled=false;btn.textContent='↻ Actualiser maintenant';}
+}
+async function loadTrainDetails(i,list,button){
+ const c=list[i],d=c.departure||{},vehicle=trainId(c),box=$('detail-'+i);
+ if(!box)return;
+ if(!box.hidden){box.hidden=true;button.querySelector('span').textContent='Afficher';return}
+ box.hidden=false;button.querySelector('span').textContent='Masquer';
+ box.innerHTML='Chargement des informations de circulation…';
+ if(!vehicle){box.textContent='Identifiant du train indisponible.';return}
+ try{
+  const date=fmtDate(new Date($('date').value+'T12:00:00'));
+  const v=await getJSON('vehicle/',{id:vehicle,date,format:'json',lang:'fr'});
+  const stops=arr(v.stops?.stop),now=Math.floor(Date.now()/1000);
+  const passed=stops.filter(s=>(s.left==='1'||s.arrived==='1')&&Number(s.time||s.scheduledDepartureTime||s.scheduledArrivalTime)<=now);
+  const last=passed[passed.length-1];
+  const next=stops.find(s=>Number(s.time||s.scheduledDepartureTime||s.scheduledArrivalTime)>now);
+  let html='';
+  html+='<div class="detail-row"><span>Dernière gare passée</span><strong>'+esc(last?.station||'Pas encore de passage confirmé')+'</strong></div>';
+  html+='<div class="detail-row"><span>Prochain arrêt connu</span><strong>'+esc(next?.station||'Non communiqué')+'</strong></div>';
+  const currentDelay=last?.departureDelay??last?.arrivalDelay??d.delay;
+  html+='<div class="detail-row"><span>Retard au dernier point connu</span><strong>'+ (currentDelay===undefined?'Non communiqué':(minutes(currentDelay)>0?'+'+minutes(currentDelay):minutes(currentDelay))+' min')+'</strong></div>';
+  if(stops.length)html+='<div class="muted" style="margin-top:9px">Arrêts du parcours</div><ol class="stops">'+stops.map(s=>`<li>${esc(s.station)} ${s.left==='1'?'· passé':''}</li>`).join('')+'</ol>';
+  box.innerHTML=html;
+ }catch(e){box.innerHTML=`<div class="error">${esc(e.message)}</div>`}
+}
+$('refresh').addEventListener('click',load); $('date').addEventListener('change',()=>{lineHistoryLoaded=false;lineHistoryCache=null;lineHistoryCacheKey='';});
+function chooseDirection(direction){
+ lineHistoryLoaded=false;lineHistoryCache=null;lineHistoryCacheKey='';
+ if(direction==='outbound'){from='Ottignies';to='Brussel-Noord';}
+ else{from='Brussel-Noord';to='Ottignies';}
+ $('outbound').classList.toggle('active',direction==='outbound');
+ $('inbound').classList.toggle('active',direction==='inbound');
+ $('outbound').setAttribute('aria-pressed',String(direction==='outbound'));
+ $('inbound').setAttribute('aria-pressed',String(direction==='inbound'));
+ $('routeLabel').textContent=`${from==='Brussel-Noord'?'Bruxelles-Nord':from} → ${to==='Brussel-Noord'?'Bruxelles-Nord':to}`;
+ load();
+}
+$('outbound').addEventListener('click',()=>chooseDirection('outbound'));
+$('inbound').addEventListener('click',()=>chooseDirection('inbound'));
+const now=new Date();
+$('date').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('time').value=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+load();
+timer=setInterval(()=>{if(!document.hidden)load()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>
