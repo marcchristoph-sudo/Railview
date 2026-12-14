@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183d35">
+<title>Herpéto — Carnet naturaliste</title>
+<style>
+:root{--bg:#f4f6ef;--paper:#fff;--ink:#20342e;--muted:#66766f;--green:#245c4b;--green2:#dcebe1;--gold:#e8bd62;--red:#a64e42;--line:#e1e8df;--shadow:0 12px 32px #1e3b2b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#173b33,#32664e);color:white;padding:22px 18px 26px;border-radius:0 0 26px 26px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;letter-spacing:.08em;font-size:13px;opacity:.85}.hero{font-size:27px;font-weight:800;line-height:1.12;margin:18px 0 8px}.sub{opacity:.86;font-size:14px;max-width:520px}
+main{padding:18px 0 42px}.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:999px;white-space:nowrap;font-weight:700}
+.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat{background:#f2f6f1;border-radius:14px;padding:12px}.stat b{display:block;font-size:24px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:13px;background:var(--green);color:white;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:8px}
+.btn.secondary{background:#edf3ee;color:var(--green);border:1px solid #d6e3d8}.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;background:var(--green2);color:var(--green);padding:4px 9px;border-radius:99px;font-size:12px;font-weight:750}
+.question{font-size:21px;font-weight:800;line-height:1.3;margin:14px 0}
+.options{display:grid;gap:9px;margin:16px 0}
+.option{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);padding:13px;border-radius:13px;color:var(--ink);font-size:15px;font-weight:650}
+.option.selected{border-color:var(--green);background:#edf5ef}.option.correct{border-color:#38845b;background:#e8f4eb}.option.wrong{border-color:#bd6255;background:#fff0ed}
+.feedback{padding:14px;border-radius:14px;margin-top:12px;background:#f1f5f0}.feedback.good{background:#e8f4eb}.feedback.bad{background:#fff0ed}
+.progress{height:8px;background:#e8eee8;border-radius:99px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#6b9b76;border-radius:99px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.hidden{display:none!important}
+.category{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);gap:12px}.category:last-child{border:0}
+input,select{font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.smallbtn{border:1px solid var(--line);background:white;color:var(--green);border-radius:10px;padding:9px 11px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 24px}
+@media(min-width:620px){.hero{font-size:34px}.stats{gap:12px}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div class="brand">HERPÉTO · CARNET NATURALISTE</div><span class="pill" style="background:#ffffff24;color:white">Édition étudiante</span></div>
+ <div class="hero">Observer, comprendre,<br>retenir.</div>
+ <div class="sub">Un parcours personnel en herpétologie, à ton rythme. Les questions reviennent au bon moment pour ancrer les connaissances.</div>
+</div></header>
+<main class="wrap">
+ <nav class="tabs" aria-label="Navigation">
+  <button class="tab active" data-tab="home">Accueil</button><button class="tab" data-tab="play">Jouer</button><button class="tab" data-tab="photos">Défi photos</button><button class="tab" data-tab="library">Révisions</button><button class="tab" data-tab="progress">Progression</button><button class="tab" data-tab="backup">Sauvegarde</button>
+ </nav>
+ <section id="home" class="view">
+  <div class="panel">
+   <div class="row"><div><span class="pill">Ton espace d'apprentissage</span><h2 style="margin-top:9px">Bonjour, naturaliste !</h2></div><div style="font-size:32px">🐸</div></div>
+   <p class="muted">Aucune obligation de fréquence : ferme l'application et reviens quand tu veux. Tes réponses et tes échéances restent enregistrées sur cet appareil.</p>
+   <div class="stats"><div class="stat"><b id="dueCount">0</b><span>À réviser</span></div><div class="stat"><b id="masteredCount">0</b><span>Bien acquises</span></div><div class="stat"><b id="playedCount">0</b><span>Réponses données</span></div></div>
+   <button class="btn" onclick="startSession()">Commencer une session</button>
+   <p class="muted" id="nextInfo" style="margin-bottom:0;text-align:center">Prends quelques minutes pour une petite exploration.</p>
+  </div>
+  <div class="panel"><h3>Comment fonctionne la mémoire espacée ?</h3><p class="muted">Une erreur fait revenir la question rapidement. Une bonne réponse espace progressivement les rappels : 1, 3, 7, 15 puis 30 jours. Une réponse incorrecte fait repartir le cycle plus tôt. Les questions maîtrisées peuvent revenir de temps en temps.</p></div>
+  <div class="panel"><h3>Explorer les grands thèmes</h3><div id="homeCategories"></div></div>
+ </section>
+ <section id="play" class="view hidden">
+  <div class="panel" id="quizPanel">
+   <div class="row"><span class="pill" id="quizCategory">Entraînement</span><span class="muted" id="counter">Question 1</span></div>
+   <div class="progress"><span id="sessionProgress" style="width:0%"></span></div>
+   <div class="question" id="questionText">Lance une session pour commencer.</div>
+   <div id="answerArea"></div><div id="feedbackArea"></div>
+   <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Question suivante</button>
+   <button class="btn secondary" id="finishBtn" onclick="finishSession()" style="display:none">Terminer la session</button>
+   <button class="btn ghost" id="startBtn" onclick="startSession()">Démarrer une session</button>
+  </div>
+ </section>
+ <section id="photos" class="view hidden">
+  <div class="panel">
+   <div class="row"><span class="pill">Identification visuelle</span><span class="muted" id="photoCounter">Défi naturaliste</span></div>
+   <h2 style="margin-top:10px">Qui se cache sur la photo ?</h2>
+   <p class="muted">Observe les caractères visibles : forme de la tête, peau ou écailles, motifs, doigts, queue et contexte. Choisis l'espèce ou le groupe le plus précis possible.</p>
+   <div id="photoChallenge"></div><div id="photoFeedback"></div>
+   <button class="btn" id="photoNext" onclick="nextPhoto()" style="display:none">Photo suivante</button>
+   <button class="btn secondary" id="photoStart" onclick="startPhotos()">Lancer le défi photo</button>
+  </div>
+  <div class="panel"><h3>Conseil d'observation</h3><p class="muted">Ne te fie pas à une seule couleur : elle peut varier selon l'âge, le sexe, la saison et l'éclairage. Cherche plusieurs caractères concordants avant de conclure.</p></div>
+ </section>
+ <section id="library" class="view hidden">
+  <div class="panel"><h2>Centre de révisions</h2><p class="muted">Retrouve les questions selon leur état de mémorisation. Les dates sont calculées à partir de tes réponses.</p>
+   <div class="row" style="margin:12px 0"><select id="filter" onchange="renderLibrary()" style="flex:1"><option value="all">Toutes les questions</option><option value="due">À revoir maintenant</option><option value="learning">En cours d'apprentissage</option><option value="mastered">Bien acquises</option></select></div>
+   <div id="libraryList"></div>
+  </div>
+ </section>
+ <section id="progress" class="view hidden">
+  <div class="panel"><h2>Ta progression</h2><p class="muted">Une vue d'ensemble de ton parcours, sans classement ni pression.</p><div class="stats"><div class="stat"><b id="pAnswered">0</b><span>Réponses</span></div><div class="stat"><b id="pAccuracy">—</b><span>Réussite</span></div><div class="stat"><b id="pStreak">0</b><span>Questions acquises</span></div></div><div id="progressCategories"></div></div>
+  <div class="panel"><h3>Règle de progression</h3><p class="muted">Une question est considérée comme bien acquise après au moins quatre bonnes réponses consécutives avec un intervalle d'au moins 7 jours. Elle n'est jamais supprimée et peut être révisée à nouveau.</p></div>
+ </section>
+ <section id="backup" class="view hidden">
+  <div class="panel"><h2>Protéger ta progression</h2><p class="muted">Les données sont conservées dans le navigateur de cet appareil. Pour les transférer vers un autre téléphone ou éviter une perte, exporte régulièrement une sauvegarde JSON.</p>
+   <button class="btn" onclick="exportData()">Exporter ma sauvegarde</button>
+   <label class="btn secondary" style="display:block;text-align:center;cursor:pointer">Importer une sauvegarde<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></label>
+   <p class="muted">Attention : les données du navigateur peuvent être effacées si tu supprimes les données du site ou changes de navigateur. L'export est donc recommandé.</p>
+   <button class="btn ghost" onclick="resetData()">Réinitialiser la progression</button>
+  </div>
+ </section>
+</main>
+<footer class="wrap">HERPÉTO · Apprendre à son rythme · Les réponses sont stockées localement sur cet appareil.</footer>
+<script>
+const QUESTIONS = [
+{ id:"a01",cat:"Amphibiens",type:"qcm",q:"Quelle caractéristique distingue généralement les amphibiens des reptiles au cours de leur cycle de vie ?",opts:["Une peau nue et perméable, souvent impliquée dans les échanges hydriques et gazeux","La présence systématique d'une coquille autour des œufs","Une température corporelle constante","Une respiration exclusivement pulmonaire"],a:0,exp:"La peau des amphibiens est généralement fine, glandulaire et perméable. Elle joue un rôle important dans les échanges d'eau et, chez de nombreuses espèces, dans la respiration cutanée. Il existe toutefois une grande diversité de cycles de vie."},
+{ id:"a02",cat:"Amphibiens",type:"qcm",q:"Chez la plupart des anoures (grenouilles et crapauds), quelle structure permet la production du son ?",opts:["Les poumons seuls","Le larynx et les cordes vocales comme chez les mammifères","Le larynx, avec résonance possible dans un ou plusieurs sacs vocaux","Les tympans"],a:2,exp:"Le son est produit au niveau du larynx lorsque l'air circule. Les sacs vocaux, présents chez de nombreuses espèces, amplifient et modifient le signal acoustique."},
+{ id:"a03",cat:"Amphibiens",type:"vf",q:"La métamorphose des amphibiens est toujours déclenchée uniquement par la taille atteinte par le têtard.",a:false,exp:"Faux. La métamorphose dépend notamment de signaux hormonaux, en particulier des hormones thyroïdiennes, et de facteurs environnementaux. La taille seule ne suffit pas à l'expliquer."},
+{ id:"a04",cat:"Amphibiens",type:"qcm",q:"Quel pigment est notamment impliqué dans la coloration verte de nombreuses grenouilles ?",opts:["La chlorophylle","La biliverdine seule dans tous les cas","La combinaison de pigments jaunes et de cellules réfléchissantes bleues","La mélanine uniquement"],a:2,exp:"Chez plusieurs grenouilles vertes, des pigments jaunes (xanthophores) superposés à des iridophores qui réfléchissent la lumière bleue produisent une apparence verte. Les mécanismes varient selon les espèces."},
+{ id:"a05",cat:"Amphibiens",type:"qcm",q:"Quel est le nom du phénomène par lequel certains amphibiens peuvent absorber de l'eau à travers une région spécialisée de la peau ventrale ?",opts:["Osmorégulation branchiale","Absorption pelvienne (pelvic patch)","Thermorégulation cloacale","Hématose pulmonaire"],a:1,exp:"Chez de nombreux amphibiens, une zone ventrale richement vascularisée, souvent appelée pelvic patch, facilite l'absorption d'eau au contact d'un substrat humide."},
+{ id:"a06",cat:"Amphibiens",type:"vf",q:"Toutes les salamandres possèdent des poumons fonctionnels à l'âge adulte.",a:false,exp:"Faux. Les pléthodontidés, par exemple, sont dépourvus de poumons et respirent principalement par la peau et la muqueuse buccopharyngée."},
+{ id:"r01",cat:"Reptiles",type:"qcm",q:"Quel caractère est typique de l'œuf amniotique des reptiles ?",opts:["Une enveloppe gélatineuse sans membrane extra-embryonnaire","Des membranes extra-embryonnaires qui protègent l'embryon et participent aux échanges","Une coquille toujours dure et calcaire","Un développement nécessairement aquatique"],a:1,exp:"L'amnios, le chorion et l'allantoïde sont des membranes extra-embryonnaires caractéristiques des amniotes. La coquille peut être parcheminée ou plus calcifiée selon les groupes."},
+{ id:"r02",cat:"Reptiles",type:"qcm",q:"Quel terme désigne le fait qu'un animal utilise des sources externes de chaleur pour réguler sa température corporelle ?",opts:["Endothermie","Éctothermie","Homéothermie stricte","Hibernation"],a:1,exp:"Les reptiles sont ectothermes : leur température corporelle dépend largement des échanges thermiques avec l'environnement. Ils régulent néanmoins activement leur température par leur comportement, par exemple en alternant soleil et ombre."},
+{ id:"r03",cat:"Reptiles",type:"vf",q:"Tous les serpents sont dépourvus de membres vestigiaux.",a:false,exp:"Faux. Chez certains boas et pythons, on observe des vestiges de membres postérieurs sous forme d'éperons pelviens, souvent visibles près du cloaque."},
+{ id:"r04",cat:"Reptiles",type:"qcm",q:"À quoi servent principalement les fossettes thermosensibles de certaines vipères et de certains pythons ?",opts:["À détecter les vibrations du sol","À percevoir le rayonnement infrarouge émis par les objets chauds","À mesurer la salinité de l'air","À produire des ultrasons"],a:1,exp:"Les organes thermosensibles détectent le rayonnement infrarouge et aident à localiser des proies à température différente de leur environnement. Leur anatomie varie entre les groupes qui en possèdent."},
+{ id:"r05",cat:"Reptiles",type:"qcm",q:"Quelle structure permet à de nombreux lézards de pratiquer l'autotomie caudale ?",opts:["Une zone de fracture prédéterminée dans certaines vertèbres ou tissus de la queue","Une articulation entre le bassin et le fémur","Une glande située à la base de la queue","Une membrane reliant les écailles"],a:0,exp:"Chez plusieurs espèces, des plans de fracture prédéterminés facilitent la perte volontaire de la queue. La régénération produit souvent une queue de structure interne différente de l'originale."},
+{ id:"r06",cat:"Reptiles",type:"vf",q:"Les crocodiliens possèdent un cœur à quatre cavités.",a:true,exp:"Vrai. Les crocodiliens ont un cœur anatomiquement divisé en quatre cavités. Leur circulation présente toutefois des particularités, notamment des connexions entre les arcs aortiques permettant des shunts."},
+{ id:"r07",cat:"Reptiles",type:"qcm",q:"Quelle est la principale fonction de la langue bifide chez de nombreux serpents ?",opts:["Injecter le venin","Capturer l'eau","Collecter des molécules odorantes et les apporter à l'organe voméronasal","Réguler directement la température du cerveau"],a:2,exp:"La langue bifide prélève des particules chimiques dans l'air ou sur les surfaces. Elles sont transférées à l'organe voméronasal (organe de Jacobson), contribuant à la perception chimique et au suivi de pistes."},
+{ id:"r08",cat:"Reptiles",type:"qcm",q:"Les serpents perçoivent principalement les vibrations du sol grâce à…",opts:["Leurs tympans externes","La transmission des vibrations par le corps et les structures de la mâchoire vers l'oreille interne","Leurs fossettes thermiques","Leur langue bifide"],a:1,exp:"Les serpents n'ont pas d'oreille externe ni de tympan fonctionnel comme celui de nombreux tétrapodes. Les vibrations peuvent être transmises par la mâchoire et le crâne vers l'oreille interne."},
+{ id:"r09",cat:"Reptiles",type:"vf",q:"La plupart des tortues peuvent sortir de leur carapace comme un animal sort d'une coquille.",a:false,exp:"Faux. La carapace est intégrée au squelette : elle est constituée notamment de côtes et de vertèbres modifiées, recouvertes d'éléments osseux et, selon les espèces, d'écailles cornées."},
+{ id:"r10",cat:"Reptiles",type:"qcm",q:"Quel groupe actuel est le plus proche parent vivant des crocodiliens ?",opts:["Les lézards","Les oiseaux","Les tortues","Les amphibiens"],a:1,exp:"Les oiseaux sont les plus proches parents vivants des crocodiliens. Les deux groupes appartiennent aux archosaures, avec les ptérosaures et de nombreux dinosaures éteints dans l'histoire évolutive."},
+{ id:"b01",cat:"Biologie",type:"qcm",q:"Quel rôle joue la chromatophore chez les reptiles et amphibiens ?",opts:["Elle produit les gamètes","C'est une cellule ou structure pigmentaire contribuant à la coloration","Elle assure la filtration rénale","Elle forme les écailles osseuses"],a:1,exp:"Les chromatophores sont des cellules pigmentaires ou réfléchissantes impliquées dans la coloration. On distingue notamment mélanophores, xanthophores et iridophores."},
+{ id:"b02",cat:"Biologie",type:"vf",q:"Chez les reptiles ectothermes, une température corporelle plus élevée peut accélérer certaines réactions physiologiques, dans une plage de tolérance.",a:true,exp:"Vrai. La température influence de nombreux processus biochimiques et physiologiques. L'effet dépend toutefois de l'espèce et possède des limites : une température excessive devient délétère."},
+{ id:"b03",cat:"Biologie",type:"qcm",q:"Quel est le rôle principal de l'allantoïde dans l'œuf amniotique ?",opts:["Former le système nerveux","Participer au stockage des déchets azotés et aux échanges gazeux","Produire le jaune","Former les membres"],a:1,exp:"L'allantoïde participe au stockage des déchets azotés de l'embryon et, avec le chorion, aux échanges gazeux à travers les enveloppes de l'œuf."},
+{ id:"b04",cat:"Biologie",type:"qcm",q:"Quel composé est souvent majoritaire dans les déchets azotés de nombreux reptiles terrestres ?",opts:["L'ammoniac","L'urée uniquement","L'acide urique","Le nitrate"],a:2,exp:"De nombreux reptiles terrestres sont principalement uricotéliques : ils excrètent l'azote sous forme d'acide urique, peu soluble, ce qui limite les pertes d'eau. Il existe des variations selon les groupes et les conditions."},
+{ id:"b05",cat:"Biologie",type:"vf",q:"La respiration cutanée peut être importante chez certains amphibiens adultes.",a:true,exp:"Vrai. Chez plusieurs espèces, la peau vascularisée contribue fortement aux échanges gazeux. Chez certaines salamandres sans poumons, elle est essentielle."},
+{ id:"e01",cat:"Écologie",type:"qcm",q:"Pourquoi les amphibiens sont-ils souvent considérés comme de bons bioindicateurs ?",opts:["Ils vivent tous dans des milieux parfaitement préservés","Leur peau perméable et leurs cycles de vie liés à plusieurs milieux peuvent les rendre sensibles aux changements environnementaux","Ils ne sont jamais exposés aux polluants","Ils ont tous une aire de répartition très vaste"],a:1,exp:"Leur perméabilité cutanée, leur dépendance fréquente aux milieux aquatiques et terrestres et certaines caractéristiques écologiques peuvent les rendre sensibles à des perturbations. Leur réponse dépend cependant de l'espèce et du contexte."},
+{ id:"e02",cat:"Écologie",type:"vf",q:"La fragmentation des habitats peut isoler des populations et réduire les échanges génétiques entre elles.",a:true,exp:"Vrai. Les routes, zones urbanisées ou paysages agricoles intensifs peuvent limiter les déplacements et le flux de gènes, augmentant parfois le risque de déclin local."},
+{ id:"e03",cat:"Écologie",type:"qcm",q:"Quel est un avantage possible de la thermorégulation comportementale chez un lézard ?",opts:["Maintenir une température identique en toute saison","Atteindre une plage thermique favorable sans produire beaucoup de chaleur métabolique","Éviter tout besoin d'eau","Rendre l'animal indépendant du climat"],a:1,exp:"En choisissant des microhabitats ensoleillés ou ombragés, un lézard peut ajuster sa température corporelle à moindre coût énergétique, dans les limites imposées par l'environnement."},
+{ id:"e04",cat:"Écologie",type:"qcm",q:"La chytridiomycose des amphibiens est associée à des champignons du genre…",opts:["Batrachochytrium","Candida","Amanita","Penicillium"],a:0,exp:"La chytridiomycose est notamment causée par Batrachochytrium dendrobatidis et B. salamandrivorans. Ces chytrides infectent la peau des amphibiens et ont contribué à des déclins de populations."},
+{ id:"s01",cat:"Identification",type:"qcm",q:"Un amphibien adulte possède une longue queue, quatre membres et une silhouette de lézard, mais une peau nue. À quel groupe appartient-il probablement ?",opts:["Anoures","Urodèles (salamandres et tritons)","Gymnophiones","Squamates"],a:1,exp:"Les urodèles comprennent les salamandres et les tritons. Les adultes conservent une queue, contrairement aux anoures qui la perdent généralement au cours de la métamorphose."},
+{ id:"s02",cat:"Identification",type:"qcm",q:"Quel indice permet de distinguer généralement un triton d'un lézard lors d'une observation attentive ?",opts:["Le triton possède une peau nue et glandulaire, sans écailles cornées","Le triton a toujours cinq doigts","Le lézard n'a jamais de queue","Le triton possède systématiquement des branchies externes à l'âge adulte"],a:0,exp:"La peau des tritons est nue, humide et glandulaire, alors que celle des lézards est couverte d'écailles cornées. La forme du corps seule peut prêter à confusion."},
+{ id:"s03",cat:"Identification",type:"vf",q:"Les geckos possèdent tous des lamelles adhésives sous les doigts.",a:false,exp:"Faux. De nombreux geckos possèdent des structures adhésives spécialisées, mais pas tous. Certaines espèces ont des doigts sans coussinets adhésifs développés."},
+{ id:"s04",cat:"Identification",type:"qcm",q:"Chez les amphibiens, les yeux saillants et la peau verruqueuse ne suffisent pas à eux seuls pour distinguer avec certitude une grenouille d'un crapaud. Pourquoi ?",opts:["Parce que « crapaud » est un terme écologique sans valeur descriptive","Parce que ces termes courants ne correspondent pas à une séparation taxonomique simple et universelle","Parce que les crapauds sont des reptiles","Parce que les grenouilles n'ont jamais de glandes cutanées"],a:1,exp:"Les noms vernaculaires « grenouille » et « crapaud » ne définissent pas deux groupes taxonomiques parfaitement séparés. Plusieurs lignées présentent des morphologies intermédiaires ou atypiques."},
+{ id:"s05",cat:"Identification",type:"qcm",q:"Quel caractère distingue généralement un serpent d'un orvet (lézard apode) ?",opts:["L'orvet possède des paupières mobiles et des ouvertures auditives externes, contrairement aux serpents","Le serpent possède toujours des écailles plus grandes","L'orvet a toujours des pattes minuscules visibles","Le serpent a une langue non bifide"],a:0,exp:"Les orvets sont des lézards sans pattes : ils conservent généralement des paupières mobiles et des ouvertures auditives externes. Les serpents n'ont ni paupières mobiles ni ouverture auditive externe."},
+{ id:"c01",cat:"Comportement",type:"qcm",q:"Pourquoi certains reptiles adoptent-ils une posture d'exposition au soleil le matin ?",opts:["Pour accélérer leur réchauffement et atteindre une température favorable à l'activité","Pour produire leur propre chaleur par photosynthèse","Pour éliminer leurs écailles","Pour empêcher toute perte d'eau"],a:0,exp:"Le comportement de basking permet à un ectotherme d'absorber de l'énergie solaire et d'augmenter sa température corporelle, ce qui peut améliorer locomotion, digestion et autres fonctions."},
+{ id:"c02",cat:"Comportement",type:"vf",q:"Chez plusieurs espèces d'amphibiens, les vocalisations jouent un rôle dans l'attraction des partenaires et la défense du territoire.",a:true,exp:"Vrai. Les appels peuvent servir à attirer les femelles, signaler la présence d'un mâle ou participer à des interactions territoriales. Les signaux et leur fonction varient selon les espèces."},
+{ id:"c03",cat:"Comportement",type:"qcm",q:"Qu'appelle-t-on brumation chez les reptiles ?",opts:["Une période de ralentissement saisonnier de l'activité liée au froid","Une mue exceptionnelle","Une migration obligatoire vers les tropiques","Une phase de reproduction sans fécondation"],a:0,exp:"La brumation désigne un état de baisse d'activité saisonnière chez les reptiles en période froide. Le terme est souvent distingué de l'hibernation des endothermes, même si les usages peuvent varier."},
+{ id:"p01",cat:"Identification photo",type:"qcm",photo:"https://www.dierennieuws.nl/wp-content/uploads/2023/08/vuursalamander-salamandra-salamandra.jpeg",credit:"https://www.dierennieuws.nl/amfibieen/vuursalamander/",q:"Quelle espèce est représentée sur cette photographie ?",opts:["Salamandre tachetée (Salamandra salamandra)","Triton crêté (Triturus cristatus)","Gecko léopard (Eublepharis macularius)","Orvet fragile (Anguis fragilis)"],a:0,exp:"Il s'agit de la salamandre tachetée, Salamandra salamandra. Son motif noir et jaune est très variable. Elle fréquente notamment les forêts humides et se reproduit souvent dans des ruisseaux ou sources."},
+{ id:"p02",cat:"Identification photo",type:"qcm",photo:"https://upload.wikimedia.org/wikipedia/commons/e/e3/Red-eyed_Tree_Frog_%28Agalychnis_callidryas%29_1.png",credit:"https://commons.wikimedia.org/wiki/File:Red-eyed_Tree_Frog_(Agalychnis_callidryas)_1.png",q:"Identifie cet amphibien arboricole.",opts:["Rainette aux yeux rouges (Agalychnis callidryas)","Rainette verte européenne (Hyla arborea)","Dendrobate bleu (Dendrobates tinctorius)","Crapaud buffle (Rhinella marina)"],a:0,exp:"C'est la rainette aux yeux rouges, Agalychnis callidryas, espèce d'Amérique centrale. Ses grands yeux rouges, ses flancs bleus et jaunes et ses doigts terminés par des disques adhésifs sont remarquables."},
+{ id:"p03",cat:"Identification photo",type:"qcm",photo:"https://i.photographers.ua/images/pictures/39839/f5.jpg",credit:"https://photographers.ua/photo/yaschirka-zelena-lacerta-viridis-1089817/",q:"Quel lézard européen reconnais-tu ?",opts:["Lézard vert du complexe Lacerta viridis/bilineata","Lézard des murailles (Podarcis muralis)","Lézard vivipare (Zootoca vivipara)","Lézard ocellé (Timon lepidus)"],a:0,exp:"La photographie montre un grand lézard vert du groupe Lacerta viridis/bilineata. La distinction entre espèces proches peut demander une localisation précise et l'examen de caractères diagnostiques : une photo seule ne permet pas toujours de trancher."},
+{ id:"p04",cat:"Identification photo",type:"qcm",photo:"https://www.beachexplorer.org/media/cache/tree_branch/uploads/species/BEQ1E_VK_Kreuzotter_ChrWinkler.jpg",credit:"https://www.beachexplorer.org/arten/vipera-berus/steckbrief",q:"Quel serpent européen est illustré par cette photo ?",opts:["Vipère péliade (Vipera berus)","Couleuvre helvétique (Natrix helvetica)","Couleuvre d'Esculape (Zamenis longissimus)","Coronelle lisse (Coronella austriaca)"],a:0,exp:"Il s'agit de la vipère péliade, Vipera berus, reconnaissable notamment à son motif dorsal en zigzag fréquent. La coloration varie fortement. Ne jamais tenter de manipuler un serpent pour l'identifier."}
+];
+const KEY="herpetoProgress_v1";
+const DAY=86400000;
+let data=loadData(),session=[],pos=0,answered=false,sessionCorrect=0;
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{cards:{},total:0,correct:0,history:[]}}catch(e){return{cards:{},total:0,correct:0,history:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function card(id){return data.cards[id]||{streak:0,interval:0,due:0,seen:0,correct:0,wrong:0,last:0,mastered:false}}
+function dueCards(){return QUESTIONS.filter(q=>{let c=card(q.id);return c.seen===0||c.due<=Date.now()})}
+function switchTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==tab));if(tab==="library")renderLibrary();if(tab==="progress")renderProgress()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+function startSession(){
+ let due=dueCards();let fresh=QUESTIONS.filter(q=>card(q.id).seen===0);
+ let pool=[...due.filter(q=>card(q.id).seen>0),...fresh];
+ if(!pool.length)pool=QUESTIONS.filter(q=>card(q.id).mastered).sort(()=>Math.random()-.5).slice(0,5);
+ session=pool.sort((a,b)=>{let ca=card(a.id),cb=card(b.id);return (ca.due||0)-(cb.due||0)}).slice(0,10);
+ if(!session.length){alert("Aucune question disponible.");return}
+ pos=0;answered=false;sessionCorrect=0;switchTab("play");document.getElementById("startBtn").style.display="none";document.getElementById("finishBtn").style.display="block";showQuestion();
+}
+function showQuestion(){
+ let q=session[pos];answered=false;document.getElementById("quizCategory").textContent=q.cat;document.getElementById("counter").textContent=`Question ${pos+1} / ${session.length}`;
+ document.getElementById("sessionProgress").style.width=(pos/session.length*100)+"%";document.getElementById("questionText").textContent=q.q;
+ let oldPhoto=document.getElementById("inlineQuestionPhoto");if(oldPhoto)oldPhoto.remove();
+ if(q.photo){let im=document.createElement("img");im.id="inlineQuestionPhoto";im.src=q.photo;im.alt="Photographie d'identification herpétologique";im.style="width:100%;max-height:270px;object-fit:contain;background:#eef2ec;border-radius:15px;margin:12px 0";document.getElementById("questionText").before(im)}
+ document.getElementById("feedbackArea").innerHTML="";document.getElementById("nextBtn").classList.add("hidden");
+ let area=document.getElementById("answerArea");area.innerHTML="";
+ if(q.type==="qcm"){let opts=q.opts.map((o,i)=>`<button class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join("");area.innerHTML=`<div class="options">${opts}</div>`}
+ else{area.innerHTML=`<div class="options"><button class="option" onclick="answer(true)">Vrai</button><button class="option" onclick="answer(false)">Faux</button></div>`}
+}
+function answer(value){
+ if(answered)return;answered=true;let q=session[pos],ok=q.type==="qcm"?value===q.a:value===q.a;
+ let c=card(q.id);c.seen++;c.last=Date.now();if(ok){c.correct++;c.streak++;sessionCorrect++;let intervals=[1,3,7,15,30,60,90];c.interval=intervals[Math.min(c.streak-1,intervals.length-1)];c.mastered=c.streak>=4&&c.interval>=7}
+ else{c.wrong++;c.streak=0;c.mastered=false;c.interval=1}
+ c.due=Date.now()+c.interval*DAY;data.cards[q.id]=c;data.total++;if(ok)data.correct++;data.history.unshift({id:q.id,ok,date:Date.now()});data.history=data.history.slice(0,500);save();
+ document.querySelectorAll("#answerArea .option").forEach((el,i)=>{el.disabled=true;if(q.type==="qcm"){if(i===q.a)el.classList.add("correct");if(i===value&&!ok)el.classList.add("wrong")}else{let isTrue=i===0;if(isTrue===q.a)el.classList.add("correct");if(isTrue===value&&!ok)el.classList.add("wrong")}});
+ let dueText=ok?`À revoir dans ${c.interval} jour${c.interval>1?"s":""}.`:"Cette question reviendra demain pour consolider la notion.";
+ document.getElementById("feedbackArea").innerHTML=`<div class="feedback ${ok?"good":"bad"}"><strong>${ok?"Bonne réponse ! 🌿":"Pas tout à fait — c'est l'occasion d'apprendre."}</strong><p style="margin:7px 0">${q.exp}</p><p style="margin:0;font-size:13px;font-weight:700">${dueText}</p></div>`;
+ document.getElementById("nextBtn").classList.remove("hidden");document.getElementById("nextBtn").textContent=pos===session.length-1?"Voir le bilan":"Question suivante";
+ document.getElementById("sessionProgress").style.width=((pos+1)/session.length*100)+"%";
+}
+function nextQuestion(){if(pos<session.length-1){pos++;showQuestion()}else finishSession()}
+function finishSession(){document.getElementById("questionText").textContent="Session terminée !";document.getElementById("answerArea").innerHTML="";document.getElementById("feedbackArea").innerHTML=`<div class="feedback good"><strong>Bravo pour cette session !</strong><p>${sessionCorrect} bonne(s) réponse(s) sur ${session.length}. Reviens quand tu le souhaites : les révisions t'attendront.</p></div>`;document.getElementById("nextBtn").classList.add("hidden");document.getElementById("finishBtn").style.display="none";document.getElementById("startBtn").style.display="block";document.getElementById("startBtn").textContent="Nouvelle session";document.getElementById("counter").textContent="Bilan";document.getElementById("sessionProgress").style.width="100%";renderAll()}
+function renderAll(){
+ let due=dueCards().length,mastered=QUESTIONS.filter(q=>card(q.id).mastered).length;
+ document.getElementById("dueCount").textContent=due;document.getElementById("masteredCount").textContent=mastered;document.getElementById("playedCount").textContent=data.total;
+ let next=QUESTIONS.map(q=>card(q.id)).filter(c=>c.seen&&c.due>Date.now()).sort((a,b)=>a.due-b.due)[0];
+ document.getElementById("nextInfo").textContent=due?`${due} question(s) à découvrir ou à réviser.`:next?`Prochaine révision prévue le ${new Date(next.due).toLocaleDateString("fr-BE")}.`:"Tu peux continuer à explorer les questions.";
+ let cats=[...new Set(QUESTIONS.map(q=>q.cat))];document.getElementById("homeCategories").innerHTML=cats.map(cat=>{let qs=QUESTIONS.filter(q=>q.cat===cat),m=qs.filter(q=>card(q.id).mastered).length;return `<div class="category"><span>${cat}</span><strong>${m}/${qs.length} acquises</strong></div>`}).join("");
+}
+function renderLibrary(){let f=document.getElementById("filter").value;let list=QUESTIONS.filter(q=>{let c=card(q.id);if(f==="due")return c.seen===0||c.due<=Date.now();if(f==="learning")return c.seen>0&&!c.mastered;if(f==="mastered")return c.mastered;return true});document.getElementById("libraryList").innerHTML=list.map(q=>{let c=card(q.id),status=c.seen===0?"À découvrir":c.mastered?"Bien acquise":c.due<=Date.now()?"À revoir":"En cours";let date=c.due?new Date(c.due).toLocaleDateString("fr-BE"):"—";return `<div class="category" style="display:block"><div class="row"><span class="pill">${q.cat}</span><strong style="font-size:12px">${status}</strong></div><div style="font-weight:700;margin:7px 0">${q.q}</div><div class="muted">Bonnes réponses : ${c.correct} · Erreurs : ${c.wrong} · Série : ${c.streak} · Prochaine révision : ${date}</div></div>`}).join("")||'<p class="muted">Aucune question dans cette rubrique pour le moment.</p>'}
+function renderProgress(){document.getElementById("pAnswered").textContent=data.total;document.getElementById("pAccuracy").textContent=data.total?Math.round(data.correct/data.total*100)+"%":"—";document.getElementById("pStreak").textContent=QUESTIONS.filter(q=>card(q.id).mastered).length;let cats=[...new Set(QUESTIONS.map(q=>q.cat))];document.getElementById("progressCategories").innerHTML=cats.map(cat=>{let qs=QUESTIONS.filter(q=>q.cat===cat),n=qs.filter(q=>card(q.id).mastered).length;return `<div class="category" style="display:block"><div class="row"><strong>${cat}</strong><span>${n}/${qs.length}</span></div><div class="progress"><span style="width:${n/qs.length*100}%"></span></div></div>`}).join("")}
+function exportData(){let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),data},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="herpeto-sauvegarde.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result);let d=obj.data||obj;if(!d.cards)throw Error();data=d;save();alert("Sauvegarde importée avec succès.")}catch(err){alert("Fichier de sauvegarde invalide.")}};r.readAsText(file);e.target.value=""}
+function resetData(){if(confirm("Effacer toute la progression sur cet appareil ? Pense à exporter une sauvegarde avant.")){data={cards:{},total:0,correct:0,history:[]};save();renderLibrary();renderProgress()}}
+
+let photoDeck=[],photoPos=0,photoAnswered=false;
+function startPhotos(){
+ photoDeck=QUESTIONS.filter(q=>q.photo&&(card(q.id).seen===0||card(q.id).due<=Date.now()));
+ if(!photoDeck.length)photoDeck=QUESTIONS.filter(q=>q.photo).sort(()=>Math.random()-.5);
+ photoDeck=photoDeck.sort((a,b)=>(card(a.id).due||0)-(card(b.id).due||0));
+ photoPos=0;document.getElementById("photoStart").style.display="none";showPhoto();
+}
+function showPhoto(){
+ let q=photoDeck[photoPos];
+ if(!q){document.getElementById("photoChallenge").innerHTML="<p>Défi terminé ! Reviens plus tard pour réviser ces espèces.</p>";document.getElementById("photoNext").style.display="none";document.getElementById("photoStart").style.display="block";document.getElementById("photoStart").textContent="Recommencer";return}
+ photoAnswered=false;document.getElementById("photoCounter").textContent=`Photo ${photoPos+1} / ${photoDeck.length}`;
+ document.getElementById("photoFeedback").innerHTML="";document.getElementById("photoNext").style.display="none";
+ document.getElementById("photoChallenge").innerHTML=`<img src="${q.photo}" alt="Animal à identifier" style="width:100%;max-height:310px;object-fit:contain;background:#eef2ec;border-radius:15px;margin:12px 0" onerror="this.alt='Photo indisponible';this.style.display='none';this.insertAdjacentHTML('afterend','<p class=muted>Cette image ne se charge pas. Vérifie ta connexion puis recharge la page.</p>')"><div class="options">${q.opts.map((o,i)=>`<button class="option" onclick="answerPhoto(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div>`;
+}
+function answerPhoto(v){
+ if(photoAnswered)return;photoAnswered=true;let q=photoDeck[photoPos],ok=v===q.a,c=card(q.id);c.seen++;c.last=Date.now();
+ if(ok){c.correct++;c.streak++;let ints=[1,3,7,15,30,60,90];c.interval=ints[Math.min(c.streak-1,ints.length-1)];c.mastered=c.streak>=4&&c.interval>=7}
+ else{c.wrong++;c.streak=0;c.mastered=false;c.interval=1}
+ c.due=Date.now()+c.interval*DAY;data.cards[q.id]=c;data.total++;if(ok)data.correct++;data.history.unshift({id:q.id,ok,date:Date.now()});data.history=data.history.slice(0,500);save();
+ document.querySelectorAll("#photoChallenge .option").forEach((el,i)=>{el.disabled=true;if(i===q.a)el.classList.add("correct");if(i===v&&!ok)el.classList.add("wrong")});
+ document.getElementById("photoFeedback").innerHTML=`<div class="feedback ${ok?"good":"bad"}"><strong>${ok?"Bien observé !":"Pas tout à fait."}</strong><p>${q.exp}</p><p class="muted">Révision : ${c.interval===1?"demain":"dans "+c.interval+" jours"}.</p><a href="${q.credit}" target="_blank" rel="noopener" style="color:#245c4b;font-weight:700">Voir la source et le crédit de la photo ↗</a></div>`;
+ document.getElementById("photoNext").style.display="block";document.getElementById("photoNext").textContent=photoPos===photoDeck.length-1?"Terminer":"Photo suivante";
+}
+function nextPhoto(){photoPos++;showPhoto()}
+
+renderAll();renderLibrary();renderProgress();
+</script>
+</body></html>
